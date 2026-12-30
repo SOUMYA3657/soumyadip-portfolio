@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soumyadip Paria · Résumé</title>
+  <meta name="description" content="Education, experience, selected projects and technical skills.">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{background:#eef3fa;color:#13233f}
+    .paper,.toolbar{width:min(94%,900px);margin-inline:auto}
+    .toolbar{display:flex;align-items:center;flex-wrap:wrap;padding:22px 0;gap:14px}
+    .toolbar a:first-child{margin-right:auto}
+    .toolbar .btn{text-decoration:none}
+    .toolbar [hidden]{display:none}
+    .pdf-view{width:min(96%,1000px);margin:auto}
+    .pdf-view object{display:block;border:0;width:100%;height:calc(100dvh - 116px);min-height:420px}
+    .draft-note{margin:0 auto 12px;text-align:center;max-width:94%;font-size:.94rem}
+    .toolbar a{font-weight:700}
+    .paper{background:white;padding:clamp(22px,5vw,64px);margin-bottom:40px;box-shadow:var(--shadow);border-radius:12px;overflow-wrap:anywhere}
+    h1{font-size:2.75rem;margin:0 0 8px}
+    h2{font:700 1.16rem var(--font);letter-spacing:.02em;color:#0d47a1;padding-bottom:3px;border-bottom:1px solid #a8bad2;margin:24px 0 12px}
+    h3{letter-spacing:-.015em;font:700 1.02rem var(--font);margin-bottom:4px}
+    a{color:#12479a;text-decoration:underline;text-underline-offset:.12em}
+    p,article{margin-top:7px}article+article{margin-top:16px}
+    p{line-height:1.53}.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:15px}
+    article>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+    article>p{margin-top:3px}.skills p{margin-top:3px}
+    .tech{font-size:.91rem;color:#344e74}
+    .custom{white-space:pre-line}
+    .project-notes{font-size:.9em;white-space:nowrap}
+    @media(max-width:580px){
+      .toolbar{padding-block:14px;gap:8px}
+      .toolbar .btn{font-size:.88rem;min-height:42px;padding:9px 12px}
+      h1{font-size:clamp(1.82rem,7.7vw,2.6rem)}
+      .meta{gap:6px 12px}.paper{padding:22px 18px}
+    }
+    @media screen and (max-width:400px){
+      .toolbar a:first-child{flex-basis:100%;padding-block:3px}
+      .toolbar .btn{flex:1;padding-inline:6px}
+    }
+    @page{size:A4;margin:14mm 15mm}
+    @media print{
+      body,.paper{background:white;margin:0;padding:0;width:100%;max-width:none;box-shadow:none;border:none}
+      html{scrollbar-gutter:auto}
+      body{font:10.5pt/1.34 Arial,sans-serif;color:#000}.toolbar{display:none}h1{font-size:22pt;margin-bottom:4pt}
+      .meta{margin:0 0 8pt;gap:10pt}h2{font-size:11.5pt;margin:12pt 0 6pt;break-after:avoid}
+      h3{font-size:10.5pt;line-height:1.2;margin-bottom:0}article+article{margin-top:7pt}
+      article,p,.skills p,article>p{margin-top:2pt;line-height:1.34}
+      .tech{font-size:9pt}article{break-inside:avoid}p{color:#172139}
+    }
+  </style>
+  <script defer src="profile.js"></script>
+  <script defer src="shared.js"></script>
+  <script defer src="resume.js"></script>
+</head>
+<body>
+  <div class="toolbar"><a href="index.html">Portfolio</a>
+    <a id="open-pdf" class="btn" href="resume.pdf" hidden>Open PDF</a>
+    <a class="btn primary" id="pdf" href="resume.pdf" data-revision="e33c09b0fefe2e5752b3e51de3a60484619103f3cf52f95352a358d532513d57" download hidden>Download PDF</a>
+    <button class="btn" id="print">Print / Save PDF</button>
+  </div>
+  <main class="paper"><noscript><a href="resume.pdf">Open the PDF résumé</a> or enable JavaScript for the printable view.</noscript></main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Layout tests</title><link rel="icon" href="../dist/assets/mark.svg">
+<style>body{margin:0;background:#ddd;font:16px system-ui}iframe{border:0;background:white;vertical-align:top}#result{white-space:pre-wrap}</style>
+<div id="result"></div>
+<script src="../dist/profile.js"></script>
+<script src="../dist/shared.js"></script>
+<script>
+const expected=window.PORTFOLIO;
+const n=expected.projects.length, first=expected.projects[0]?.name;
+const total=expected.jobs.length+Math.min(1,expected.education.length)+Math.min(3,n);
+const w=Number(location.search.slice(1)), out=document.getElementById('result');
+const page=(src,width,height)=>new Promise(done=>{
+ const f=document.createElement('iframe');f.width=width;f.height=height;f.src=src;
+ f.onload=async()=>{await f.contentDocument.fonts.ready;setTimeout(()=>done(f),120)};document.body.append(f)
+});
+const test=(ok,key)=>out.textContent+=(ok?'PASS ':'FAIL ')+key+'   ';
+(async()=>{
+ if(w){await page('../dist/index.html',w,900);return;}
+ for(const width of [320,375,390,430,640,700,768,810,960,1024,1280,1440,1600,1920]){
+  const f=await page('../dist/index.html',width,840),doc=f.contentDocument;
+  const fits=()=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth;
+  const before=fits(),theme=doc.querySelector('#theme');
+  theme.click();
+  test(before&&fits()&&doc.querySelectorAll('.card').length===Math.min(n,3),width+'px both themes');
+  theme.click();
+  if(width===390){
+    const menu=doc.querySelector('#menu');
+    menu.querySelector('path').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+    test(menu.getAttribute('aria-expanded')==='true'&&doc.activeElement===doc.querySelector('nav a'),'menu icon and focus');
+    doc.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    test(menu.getAttribute('aria-expanded')==='false'&&doc.activeElement===menu,'menu Escape');
+  }
+  f.remove();
+ }
+ const f=await page('../dist/index.html',1100,840),doc=f.contentDocument,Q=s=>doc.querySelector(s);
+ const resumeLinks=Array.from(doc.querySelectorAll('a.resume'));
+ test(resumeLinks.length>=2&&resumeLinks.every(a=>a.getAttribute('href')===(UI.resumePdf?'resume.pdf':'resume.html')),'résumé links');
+ const wasNight=doc.documentElement.dataset.theme==='night'; Q('#theme').click(); test((doc.documentElement.dataset.theme==='night')!==wasNight,'theme');Q('#theme').click();
+ if(n){
+ Q('#archive').click();test(doc.querySelectorAll('.result').length===n,'archive');
+ const categories=Array.from(doc.querySelectorAll('[data-filter]'));
+ for(const btn of categories){
+   btn.click();
+   test(doc.querySelectorAll('.result').length===expected.projects.filter(p=>!btn.dataset.filter||btn.dataset.filter===p.category).length,'filter '+btn.textContent);
+ }
+ Q('#search').value='nonexistent-'+Date.now();Q('#search').dispatchEvent(new Event('input'));
+ test(!Q('.result')&&!Q('#reset').hidden,'no matches');
+ Q('#reset').click();test(doc.querySelectorAll('.result').length===n&&doc.activeElement===Q('#search'),'clear filters');
+ Q('#search').value=first.toUpperCase();Q('#search').dispatchEvent(new Event('input'));
+ test(doc.querySelectorAll('.result').length>=1&&Q('.result b').textContent===first,'search');
+ Q('.result').click(); test(Q('dialog').open && Q('#project-title').textContent===first,'case study');
+ Q('#close').click();await new Promise(r=>setTimeout(r,250));test(!Q('dialog').open,'close and back');
+ Q('#archive').click(); test(doc.querySelectorAll('.card').length===Math.min(n,3),'return to cards');
+ }
+ f.remove();
+ const r=await page('../dist/resume.html',390,840),rd=r.contentDocument;
+ test(rd.documentElement.scrollWidth<=rd.documentElement.clientWidth,'mobile résumé width');
+ if(UI.resumePdf){
+   const pdf=rd.querySelector('#pdf');
+   test(rd.querySelector('object[type="application/pdf"]')?.data===pdf.href&&!pdf.hidden&&pdf.download===UI.resumePdf,'supplied PDF and download');
+ }else test(rd.querySelectorAll('article').length===total,'generated résumé');
+ r.remove();
+ const ed=await page('../editor.html',1280,840),E=s=>ed.contentDocument.querySelector(s);
+ const storageKey='sp-portfolio-v1:'+new URL('../editor.html',location.href).pathname;
+ const oldDraft=localStorage.getItem(storageKey);
+ try {
+ E('[data-field=name]').value='Test Name';E('[data-field=name]').dispatchEvent(new Event('input',{bubbles:true}));
+ await new Promise(r=>setTimeout(r,400));test(E('iframe').contentDocument.querySelector('h1').textContent==='Test Name.','profile preview');
+ E('iframe').contentDocument.querySelector('.resume').click();
+ await new Promise(r=>setTimeout(r,550));
+ test(E('iframe').contentDocument.querySelector('h1').textContent==='Test Name','draft resume');
+ test(E('iframe').contentDocument.querySelectorAll('article').length===total,'editable résumé entries');
+ E('[data-tab=projects]').click();
+ if(n>1){
+ E('details summary').click();E('[data-op=down]').click();
+ test(E('details summary').textContent===expected.projects[1].name,'reorder');
+ }
+ E('#add').click();test(ed.contentDocument.querySelectorAll('details').length===n+1,'add');E('#download').click();
+ test(E('#message').classList.contains('error')&&E('[aria-invalid=true]'),'reject unfinished entry');
+ } finally {
+  ed.remove();
+  if(oldDraft===null) localStorage.removeItem(storageKey);
+  else localStorage.setItem(storageKey,oldDraft);
+ }
+ out.textContent+='Done.';
+})().catch(e=>out.textContent+='Error '+e.message);
+</script></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio editor · Private workspace</title>
+<link rel="icon" href="dist/assets/mark.svg">
+<link rel="stylesheet" href="dist/style.css">
+<link rel="stylesheet" href="owner/editor.css">
+<script defer src="dist/profile.js"></script>
+<script defer src="dist/shared.js"></script>
+<script defer src="owner/schema.js"></script>
+<script defer src="owner/editor.js"></script>
+</head>
+<body>
+<div class="bar"><div class="brand"><img width="35" height="35" src="dist/assets/mark.svg" alt="">Portfolio editor</div>
+<div class="controls"><button id="restore" hidden>Restore draft</button><button id="import">Load file</button>
+<input type="file" id="file" accept=".js,.json" hidden>
+<button id="download">Download copy</button><button id="save" class="btn primary">Save profile</button></div></div>
+<p id="message" role="status">Your edits stay on this device. Save to dist/profile.js, then refresh the release before uploading.</p>
+<div class="workspace">
+  <div class="panel">
+    <div class="heading"><div id="tabs" role="group" aria-label="Edit sections"></div></div>
+    <div id="fields"></div>
+  </div>
+  <div class="preview">
+    <div><strong>Live preview</strong><button id="view">View résumé</button><button type="button" id="mobile" aria-pressed="false">Phone width</button><button type="button" id="refresh">Refresh</button></div>
+    <iframe title="Live portfolio preview" src="dist/index.html?draft"></iframe>
+  </div>
+</div>
+<noscript>Enable JavaScript to edit your local copy.</noscript>
+</body></html>

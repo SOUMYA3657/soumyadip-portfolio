@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio preview · Desktop and mobile</title>
+<link rel="icon" href="../dist/assets/mark.svg">
+<style>
+@font-face{font-family:Space;src:url(../dist/assets/fonts/SpaceGrotesk_700Bold.woff);font-weight:700}
+@font-face{font-family:DM;src:url(../dist/assets/fonts/DMSans_400Regular.woff)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3fb;color:#122340;font:15px DM,system-ui,sans-serif}
+header,.tools,h1,.control,.top{display:flex;align-items:center;gap:12px}
+header,.top{justify-content:space-between}
+header{background:white;border-bottom:1px solid #d6deed;padding:14px 3vw;flex-wrap:wrap}
+h1{font:700 22px/1 Space,system-ui,sans-serif;letter-spacing:-.045em;margin:0}
+a,button{color:inherit;font:inherit;cursor:pointer}
+.control,button{font:700 14px Space,system-ui,sans-serif;text-decoration:none;border:1px solid #aabbd8;border-radius:8px;padding:9px 13px;background:white}
+.control{background:#174dce;color:white;border-color:#174dce}
+.control:hover{background:#103da7}
+button:hover{background:#edf4ff}
+main{width:min(94%,max(900px,calc(169svh - 232px)),1580px);margin:0 auto 18px}
+p{margin:13px 0 9px;font-size:14px;color:#465872}
+.grid{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:clamp(14px,1.65vw,32px);align-items:center}
+.desktop{display:grid;gap:14px}
+.tile{display:block;text-decoration:none;cursor:zoom-in;min-width:0}
+.label{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px;font:700 16px Space,system-ui,sans-serif;letter-spacing:-.02em}
+small{font:13px DM,system-ui,sans-serif;color:#556782}
+.tile img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 0 0 1px #1326471a,0 6px 22px #172e5311}
+.tile:hover img{outline:2px solid #2053cb;outline-offset:2px}
+:focus-visible{outline:3px solid #2053cb;outline-offset:4px}
+dialog{background:white;border:0;border-radius:14px;padding:0;color:inherit;max-width:96vw;max-height:97dvh;box-shadow:0 8px 66px #07132d33}
+dialog::backdrop{background:#071731c9}
+.top{padding:8px 12px 8px 18px;font:700 16px Space,system-ui,sans-serif}
+dialog img,iframe{display:block;border:0;width:auto;height:auto;max-height:calc(97dvh - 56px);max-width:96vw}
+iframe{width:390px;height:844px}
+[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.desktop{grid-column:1/-1}small{display:none}h1{font-size:20px}.tools{gap:8px}button,.control{font-size:13px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="../dist/assets/mark.svg" alt="" width="36" height="36">Portfolio preview</h1>
+  <div class="tools"><button id="mobile">Try mobile layout</button><a class="control" href="../dist/index.html">Open portfolio ↗</a></div>
+</header>
+<main>
+  <p>Select a screenshot to enlarge it. Use the arrow keys to compare views.</p>
+  <div class="grid">
+    <div class="desktop">
+      <a class="tile" href="desktop-day.png"><span class="label">Desktop · Day <small>1440 × 960</small></span><img src="desktop-day.png" width="1440" height="960" alt="Portfolio with a sunny lakeside landscape"></a>
+      <a class="tile" href="desktop-night.png"><span class="label">Desktop · Night <small>1440 × 960</small></span><img src="desktop-night.png" width="1440" height="960" alt="Portfolio with a moonlit lakeside landscape"></a>
+    </div>
+    <a class="tile" href="mobile-day.png"><span class="label">Mobile · Day <small>390 × 844</small></span><img src="mobile-day.png" width="390" height="844" alt="Phone introduction above the sunny landscape"></a>
+    <a class="tile" href="mobile-night.png"><span class="label">Mobile · Night <small>390 × 844</small></span><img src="mobile-night.png" width="390" height="844" alt="Phone introduction above the moonlit landscape"></a>
+  </div>
+</main>
+<dialog aria-labelledby="title">
+  <div class="top"><span id="title"></span><button id="close">Close</button></div>
+  <img id="large" hidden alt="">
+  <iframe title="Interactive mobile portfolio" hidden></iframe>
+</dialog>
+<script>
+const tiles=[...document.querySelectorAll('.tile')], dialog=document.querySelector('dialog');
+const frame=document.querySelector('iframe'), image=document.querySelector('#large'), title=document.querySelector('#title');
+let current=0;
+function show(index){
+  current=(index+tiles.length)%tiles.length;
+  const tile=tiles[current];
+  title.textContent=tile.querySelector('.label').firstChild.textContent;
+  image.src=tile.href;
+  image.alt=tile.querySelector('img').alt;
+  image.hidden=false;
+  if(!dialog.open)dialog.showModal();
+}
+tiles.forEach((tile,index)=>tile.onclick=event=>{event.preventDefault();show(index)});
+document.querySelector('#mobile').onclick=()=>{
+  title.textContent='Mobile · Live preview';
+  frame.src='../dist/index.html';
+  frame.hidden=false;
+  dialog.showModal();
+};
+dialog.onkeydown=event=>{
+  if(image.hidden)return;
+  if(event.key==='ArrowLeft')show(current-1);
+  if(event.key==='ArrowRight')show(current+1);
+};
+document.querySelector('#close').onclick=()=>dialog.close();
+dialog.onclose=()=>{image.hidden=frame.hidden=true;frame.removeAttribute('src')};
+</script>
+</body>
+</html>
